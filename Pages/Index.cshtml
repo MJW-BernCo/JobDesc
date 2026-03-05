@@ -1,0 +1,187 @@
+﻿@page
+@model IndexModel
+@{
+	ViewData["Title"] = "Job Descriptions";
+}
+
+<div id="div_main_container" class="w3-container">
+
+	@* --- TOP MENU --- *@
+	@if(Model.ViewMode != "Detail")
+	{
+		<div id="div_header" class="w3-cell-row w3-center no-print">
+			<div class="w3-cell w3-third w3-center">
+				<img src="~/images/bernco_logo.png" style="height:100px;padding-top:10px;" alt="Bernalillo County Logo" />
+			</div>
+			<div class="w3-cell w3-third w3-center">
+				<h1><strong>Bernalillo County</strong></h1>
+				<h3><span>Department of Human Resources</span></h3>
+				<h3><strong>Job Descriptions</strong></h3>
+			</div>
+			<div class="w3-cell w3-third w3-center">
+				<img src="~/images/NewMexico_Flag.png" style="height:120px;" alt="New Mexico Flag" />
+			</div>
+		</div>
+
+		<div id="div_instructions" class="pnl w3-center no-print">
+			<div id="div_help" class="w3-cell-row w3-center no-print">
+				<p>Search by name alphabetically, by job family, or enter a specific job code.<br />Use the <span style="color:red; background-color: yellow;">[X]</span> button to return to this page from a Job Description detail page.</p>
+			</div>
+
+			<div id="div_menu" class="w3-cell-row no-print">
+
+				<form method="get" onsubmit="showLoader();">
+					<div class="w3-cell w3-container" style="width:25%;">
+						<button type="submit" name="ViewMode" value="Alpha" class="w3-button w3-khaki w3-hover-amber w3-block">Search by Name</button>
+					</div>
+
+					<div class="w3-cell w3-container" style="width:35%;">
+						<select name="SelectedFamily" class="w3-select w3-khaki w3-hover-amber w3-border" onchange="showLoader(); document.getElementById('hf_ViewMode').value='Family'; this.form.submit();">
+							<option value="">Select a Job Family</option>
+							@foreach(var fam in Model.JobFamilies)
+							{
+								<option value="@fam" selected="@(Model.SelectedFamily == fam)">@fam</option>
+							}
+						</select>
+						<input type="hidden" id="hf_ViewMode" name="ViewMode" value="@Model.ViewMode" />
+					</div>
+
+					<div class="w3-cell w3-container w3-white;" style="width:40%;">
+						<input type="text" id="SearchTerm" name="SearchTerm" value="@Model.SearchTerm" class="w3-input w3-khaki w3-hover-amber w3-border w3-show-inline-block" style="width:70%" placeholder="Job Code or Name..." />
+						<button type="submit" name="ViewMode" value="Search" class="w3-button w3-teal" style="vertical-align:middle;">Go</button>
+						<button type="button" onclick="clearSearch();" class="w3-button w3-red" style="vertical-align:middle;">X</button>
+					</div>
+
+				</form>
+			</div>
+		</div>
+	}
+
+	<div id="div_display_area">
+		@if(Model.ViewMode == "Detail" && Model.SelectedJob != null)
+		{
+			<div class="detail-wrapper">
+				@* Screen only controls *@
+				<div class="w3-bar w3-padding no-print">
+					<button onclick="window.print()" class="w3-button w3-green">Print PDF</button>
+					<a href="?ViewMode=Alpha" class="w3-button w3-red w3-right">Close [X]</a>
+				</div>
+
+				@* The Content *@
+				<div class="job-content">
+					@Html.Raw(Model.SelectedJob.FullHtmlOutput)
+				</div>
+
+				@* The Footer (Stamped on every page) *@
+				<div class="print-footer no-screen">
+					<div class="footer-flex">
+						<div class="col-left">
+							https://JobDescriptions.BernCo.gov
+						</div>
+						<div class="col-center">
+							Code: <b>@Model.SelectedJob.Code</b> | Rev: @Model.SelectedJob.Rev_Date?.ToString("MM/dd/yyyy")
+						</div>
+						<div class="col-right">
+							Printed: @DateTime.Now.ToString("MM/dd/yyyy HH:mm tt")
+						</div>
+					</div>
+				</div>
+			</div>
+		}
+		else if(Model.ViewMode == "Family" || Model.ViewMode == "Search")
+		{
+			<div class="w3-container">
+				<h3>@(Model.ViewMode == "Family" ? $"Family: {Model.SelectedFamily}" : $"Search Results for: \"{Model.SearchTerm}\"")</h3>
+				@if(Model.IsFuzzyMatch)
+				{
+					<div class="w3-panel w3-pale-yellow w3-leftbar w3-border-yellow">
+						<p><i>No exact matches found. Did you mean one of these?</i></p>
+					</div>
+				}
+				<hr />
+				@if(Model.FilteredResults.Any())
+				{
+					@foreach(var job in Model.FilteredResults)
+					{
+						<div class="w3-padding-small">
+							<a href="?Code=@job.Code&SelectedFamily=@Model.SelectedFamily&SearchTerm=@Model.SearchTerm"><b>@job.Code</b> @job.Name</a>
+						</div>
+					}
+				}
+				else
+				{
+					<div class="w3-panel w3-pale-red w3-leftbar w3-border-red w3-padding-16">
+						<p>No job descriptions match your search.</p>
+						<a href="/Index" class="w3-button w3-red w3-small">Clear Search</a>
+					</div>
+				}
+				<a href="/Index" class="w3-button w3-green w3-margin-top">Back to A-Z</a>
+			</div>
+		}
+		else
+		{
+			@* ALPHA ACCORDIONS *@
+			<div id="div_accordion_window">
+				@foreach(char c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+				{
+					<div class="w3-card w3-margin-bottom">
+						<button type="button" onclick="toggleAccordion('acc_@c')" class="w3-button btn_accord w3-block w3-left-align"><b>@c</b></button>
+						<div id="acc_@c" class="w3-hide w3-container w3-white w3-padding">
+							@if(Model.AlphaJobs[c].Any())
+							{
+								@foreach(var job in Model.AlphaJobs[c])
+								{
+									<a href="?Code=@job.Code">@job.Code @job.Name</a>
+									<br />
+								}
+							}
+							else
+							{
+								<span class="w3-text-grey">No jobs starting with @c</span>
+							}
+						</div>
+					</div>
+				}
+			</div>
+		}
+	</div>
+</div>
+
+<div id="div_loader"><div id="div_spinner"></div></div>
+
+@section Scripts {
+	<script>
+		function toggleAccordion(id) {
+				var target = document.getElementById(id);
+				document.querySelectorAll('div[id^="acc_"].w3-show').forEach(acc => {
+						if (acc.id !== id) acc.classList.remove("w3-show");
+				});
+				target.classList.toggle("w3-show");
+		}
+
+		function showLoader() {
+				document.getElementById('div_loader').style.display = 'block';
+		}
+
+		function clearSearch() {
+				const input = document.getElementById('SearchTerm');
+				input.value = "";
+				input.focus();
+		}
+
+		// Logic to calculate Total Pages for the "of X" display
+		window.onbeforeprint = function() {
+				const content = document.querySelector('.print-container');
+				if (!content) return;
+
+				const pixelsPerPage = 820; // Matches your preferred scale
+				const totalHeight = content.offsetHeight;
+				const totalPages = Math.ceil(totalHeight / pixelsPerPage);
+
+				const totalDisplay = document.getElementById('page-total-display');
+				if (totalDisplay) {
+						totalDisplay.innerText = totalPages;
+				}
+		};
+	</script>
+}

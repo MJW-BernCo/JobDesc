@@ -1,0 +1,235 @@
+﻿/* Bernalillo County Master Stylesheet - 2026 
+   Cleaned & Consolidated Version 
+*/
+
+:root {
+	/* --- Official Color Palette --- */
+	--bosque-green: #285952;
+	--bosque-green-hover: #479e91;
+	--cypress: #013942;
+	--cypress-hover: #028397;
+	--sage: #96aa94;
+	--sage-hover: #c7d2c6;
+	--teracotta: #e47756;
+	--teracotta-hover: #f1b8a7;
+	--mist: #e8f1ee;
+	--mist-hover: #b0cfc4;
+	/* --- Logic Mapping --- */
+	--text-body: var(--cypress);
+	--Pnl-Body: var(--mist);
+	--Pnl-Border: var(--sage);
+	--Menu-Bar: var(--cypress);
+	--Bar-Item: var(--cypress);
+	--Bar-Item-hover: var(--cypress-hover);
+	--Go: var(--cypress);
+	--Go-hover: var(--cypress-hover);
+	--Safe: var(--bosque-green);
+	--Safe-hover: var(--bosque-green-hover);
+	--Danger: #CB2525;
+	--Danger-hover: #F78383;
+	--light-green: #b3dc7b;
+}
+
+/* --- 1. Base Elements --- */
+html {
+	font-size: 14px;
+	font-size: 62.5%;
+	padding: 20px;
+	position: relative;
+	min-height: 100%;
+}
+
+body {
+	margin: 0 auto;
+	width: 100%;
+	max-width: 4800px;
+	padding: 0 10px 5rem;
+	font-size: 1.4rem;
+	color: var(--text-body);
+}
+
+h1, h2, h3, h4, h5, h6 {
+	line-height: 90%;
+	margin: 10px 0;
+}
+
+hr {
+	margin: 5px 20px;
+	background-color: cadetblue;
+	height: 1px;
+	border: none;
+}
+
+/* --- 2. UI Components --- */
+.Go, .Safe, .Danger {
+	border-radius: 20px;
+	padding: 5px 15px;
+	border: none;
+	cursor: pointer;
+	transition: 0.2s;
+	color: white;
+}
+
+.Go {
+	background-color: var(--Go);
+}
+
+	.Go:hover {
+		background-color: var(--Go-hover);
+		color: black;
+	}
+
+.Safe {
+	background-color: var(--Safe);
+}
+
+	.Safe:hover {
+		background-color: var(--Safe-hover);
+		color: black;
+	}
+
+.Danger {
+	background-color: var(--Danger);
+	color: black;
+}
+
+input, select, textarea {
+	max-width: 2000px;
+	line-height: 20px;
+	border: 1px solid #ccc;
+	background-color: var(--mist);
+}
+
+	input:focus {
+		background-color: var(--light-green);
+		outline: none;
+	}
+
+.pnl {
+	border-radius: 20px;
+	padding: 1.2rem;
+	margin: 0 auto 12px;
+	background-color: var(--Pnl-Body);
+	border: solid 3px var(--Pnl-Border);
+	color: var(--bosque-green);
+}
+
+/* --- 3. Navigation --- */
+.w3-bar {
+	background-color: var(--Menu-Bar);
+	color: var(--mist);
+	width: 100%;
+}
+
+.w3-bar-item {
+	background-color: var(--Bar-Item);
+	color: var(--mist);
+	cursor: pointer;
+}
+
+img_all {
+	max-width: 200px;
+	width: 200px;
+}
+
+.btn_accord {
+	background-color: var(--sage);
+}
+
+	.btn_accord:hover {
+		background-color: var(--sage-hover);
+	}
+
+/* --- 4. Visibility Helpers --- */
+@media screen {
+	.no-screen, .print-footer {
+		display: none !important;
+	}
+}
+
+#div_loader {
+	display: none;
+	position: fixed;
+	z-index: 999;
+	top: 0;
+	left: 0;
+	height: 100%;
+	width: 100%;
+	background: rgba(255,255,255,0.8);
+}
+
+#div_spinner {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	border: 8px solid #f3f3f3;
+	border-top: 8px solid #3498db;
+	border-radius: 50%;
+	width: 60px;
+	height: 60px;
+	animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+	0% {
+		transform: translate(-50%, -50%) rotate(0deg);
+	}
+
+	100% {
+		transform: translate(-50%, -50%) rotate(360deg);
+	}
+}
+
+/* --- 5. THE PRINT ENGINE --- */
+@media print {
+	/* Hide the garbage */
+	#div_header, #div_help, #div_menu, .no-print, .w3-bar, #div_loader, .no-screen {
+		display: none !important;
+	}
+
+	/* Force page to flow naturally */
+	html, body {
+		height: auto !important;
+		overflow: visible !important;
+	}
+
+	/* Simple 3-Column Footer */
+	.print-footer {
+		display: block !important;
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		border-top: 1px solid black;
+		background: white !important;
+		padding-top: 5px;
+	}
+
+	.footer-flex {
+		display: flex;
+		justify-content: space-between;
+		font-family: sans-serif;
+		font-size: 8pt;
+		width: 100%;
+	}
+
+	.col-left {
+		width: 33%;
+		text-align: left;
+	}
+
+	.col-center {
+		width: 34%;
+		text-align: center;
+	}
+
+	.col-right {
+		width: 33%;
+		text-align: right;
+	}
+
+	@page {
+		size: letter;
+		margin: 0.5in 0.5in 0.7in 0.5in;
+	}
+}
